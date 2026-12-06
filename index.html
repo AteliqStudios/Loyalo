@@ -1,0 +1,192 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Loyalo</title>
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:wght@600;800&family=Figtree:wght@400;500;600&display=swap" rel="stylesheet">
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
+<style>
+:root{--ink:#0e3b38;--ink2:#14524e;--mint:#dff0ea;--bg:#f2f6f5;--line:#d3e0dc;--sun:#f2a43a;--text:#16302d;--mute:#5d7672;--bad:#b3261e;--accent:#0e3b38}
+*{box-sizing:border-box}
+body{margin:0;font:16px/1.5 Figtree,system-ui,sans-serif;color:var(--text);background:var(--bg)}
+h1,h2,h3{font-family:'Bricolage Grotesque',sans-serif;margin:0;line-height:1.1}
+h1{font-size:clamp(2rem,6vw,3.2rem);font-weight:800}h2{font-size:1.5rem}h3{font-size:1.1rem}
+button,input,select{font:inherit}
+.wrap{max-width:1000px;margin:0 auto;padding:20px}
+.center{min-height:100vh;display:grid;place-items:center;padding:20px}
+.panel{background:#fff;border:1px solid var(--line);border-radius:14px;padding:24px;width:100%;max-width:440px}
+.panel.wide{max-width:none}
+label{display:block;font-weight:600;font-size:.9rem;margin:14px 0 4px}
+input,select{width:100%;padding:11px 12px;border:1px solid var(--line);border-radius:8px;background:#fff}
+input:focus-visible,button:focus-visible,select:focus-visible{outline:3px solid var(--sun);outline-offset:1px}
+.row{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.btn{background:var(--ink);color:#fff;border:0;border-radius:8px;padding:11px 18px;font-weight:600;cursor:pointer;margin-top:18px}
+.btn:hover{background:var(--ink2)}.btn.sm{padding:6px 12px;margin:0;font-size:.85rem}
+.btn.ghost{background:transparent;color:var(--ink);border:1px solid var(--line)}
+.btn.warn{background:transparent;color:var(--bad);border:1px solid var(--line)}
+.btn[disabled]{opacity:.6;cursor:wait}
+.msg{margin-top:14px;font-size:.92rem;color:var(--bad)}.msg.ok{color:var(--ink2)}
+.mute{color:var(--mute);font-size:.92rem}
+nav.top{display:flex;justify-content:space-between;align-items:center;gap:12px;margin-bottom:20px;flex-wrap:wrap}
+.brand{font-family:'Bricolage Grotesque';font-weight:800;font-size:1.4rem;color:var(--ink)}
+.tabs{display:flex;gap:6px;margin-bottom:18px;flex-wrap:wrap}
+.tab{background:#fff;border:1px solid var(--line);border-radius:999px;padding:7px 16px;cursor:pointer;font-weight:500}
+.tab[aria-selected=true]{background:var(--ink);color:#fff;border-color:var(--ink)}
+.stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:12px;margin-bottom:18px}
+.stat{background:#fff;border:1px solid var(--line);border-radius:12px;padding:14px 16px}
+.stat b{display:block;font:800 1.9rem 'Bricolage Grotesque'}
+.scroll{overflow-x:auto}
+table{width:100%;border-collapse:collapse;min-width:620px}
+th,td{text-align:left;padding:10px 8px;border-bottom:1px solid var(--line);font-size:.93rem}
+th{font-weight:600;color:var(--mute)}
+.badge{background:var(--sun);color:#3b2600;border-radius:999px;padding:2px 10px;font-size:.8rem;font-weight:600;white-space:nowrap}
+.card{background:linear-gradient(140deg,var(--accent),#0a2624);color:#fff;border-radius:18px;padding:24px;max-width:340px;aspect-ratio:1.6;display:flex;flex-direction:column;justify-content:space-between;margin:18px auto}
+.card .n{font:800 1.5rem 'Bricolage Grotesque'}
+.qr{display:inline-block;padding:12px;background:#fff;border:1px solid var(--line);border-radius:12px;margin:14px 0}
+.link{word-break:break-all;background:var(--mint);padding:10px;border-radius:8px;font-size:.9rem}
+</style>
+</head>
+<body>
+<div id="app"></div>
+<script>
+const SB_URL='https://kweyqbtpattoffcmlckt.supabase.co';
+const SB_KEY='eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6Imt3ZXlxYnRwYXR0b2ZmY21sY2t0Iiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTY1NzEwMTYsImV4cCI6MjExMjE0NzAxNn0.tmcoKN5AR39GJKvuEyRVqw-xXmC6K9j-ejLA3W5CsXE';
+const sb=supabase.createClient(SB_URL,SB_KEY);
+const $=id=>document.getElementById(id), app=$('app');
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const S={user:null,biz:null,role:null,customers:[],bal:{},members:[],tab:'customers',q:''};
+const say=(id,t,ok)=>{const e=$(id);if(e){e.textContent=t;e.className='msg'+(ok?' ok':'')}};
+const busy=(b,on)=>{b.disabled=on};
+
+/* ---------- Public customer registration (?b=slug) ---------- */
+async function registerView(slug){
+  const {data,error}=await sb.rpc('get_business_public',{p_slug:slug});
+  const b=data&&data[0];
+  if(error||!b){app.innerHTML='<div class="center"><div class="panel"><h2>Link not found</h2><p class="mute">Check the QR code or link and try again.</p></div></div>';return}
+  const color=(b.brand&&b.brand.color)||'#0e3b38';
+  document.documentElement.style.setProperty('--accent',color);document.documentElement.style.setProperty('--ink',color);
+  app.innerHTML=`<div class="center"><form class="panel" id="rf"><h1 style="font-size:2rem">${esc(b.name)}</h1>
+  <p class="mute">Join our loyalty programme.${b.birthday_reward?` Get a ${esc(b.birthday_reward.toLowerCase())} on your birthday.`:''}</p>
+  <div class="row"><div><label for="fn">First name</label><input id="fn" required autocomplete="given-name"></div><div><label for="sn">Surname</label><input id="sn" required autocomplete="family-name"></div></div>
+  <label for="dob">Date of birth</label><input id="dob" type="date" required max="${new Date().toISOString().slice(0,10)}">
+  <label for="em">Email</label><input id="em" type="email" required autocomplete="email">
+  <label for="ph">Cellphone</label><input id="ph" type="tel" required autocomplete="tel">
+  <label style="display:flex;gap:10px;font-weight:400;align-items:flex-start"><input id="cs" type="checkbox" style="width:auto;margin-top:4px" required>I agree that ${esc(b.name)} may store my details and contact me about my rewards (POPIA).</label>
+  <button class="btn" style="width:100%">Join now</button><div id="m"></div></form></div>`;
+  $('rf').onsubmit=async e=>{e.preventDefault();const btn=e.target.querySelector('button');busy(btn,true);
+    const {error}=await sb.rpc('register_customer',{p_slug:slug,p_first:$('fn').value,p_surname:$('sn').value,p_dob:$('dob').value,p_email:$('em').value,p_phone:$('ph').value,p_consent:$('cs').checked});
+    if(error){busy(btn,false);return say('m',error.message)}
+    const d=new Date($('dob').value),t=new Date(),bd=d.getDate()===t.getDate()&&d.getMonth()===t.getMonth();
+    app.innerHTML=`<div class="center"><div class="panel"><h2>You're in, ${esc($('fn').value)}.</h2>
+    <div class="card"><div>${esc(b.name)}</div><div class="n">${esc($('fn').value)} ${esc($('sn').value)}</div></div>
+    <p>${bd?`Happy birthday! Ask for your ${esc((b.birthday_reward||'free drink').toLowerCase())} today.`:'Show this card at the till to collect rewards.'}</p></div></div>`};
+}
+
+/* ---------- Auth ---------- */
+function authView(mode='in'){
+  const up=mode==='up';
+  app.innerHTML=`<div class="center"><form class="panel" id="af"><div class="brand">Loyalo</div>
+  <h1 style="font-size:2rem;margin-top:10px">${up?'Create your account':'Sign in'}</h1>
+  <label for="e">Email</label><input id="e" type="email" required autocomplete="email">
+  <label for="p">Password</label><input id="p" type="password" required minlength="8" autocomplete="${up?'new-password':'current-password'}">
+  <button class="btn" style="width:100%">${up?'Create account':'Sign in'}</button><div id="m"></div>
+  <p class="mute" style="margin-top:16px">${up?'Have an account?':'New here?'} <a href="#" id="sw">${up?'Sign in':'Create an account'}</a></p></form></div>`;
+  $('sw').onclick=e=>{e.preventDefault();authView(up?'in':'up')};
+  $('af').onsubmit=async e=>{e.preventDefault();const btn=e.target.querySelector('button');busy(btn,true);
+    const c={email:$('e').value,password:$('p').value};
+    const {data,error}=up?await sb.auth.signUp(c):await sb.auth.signInWithPassword(c);
+    busy(btn,false);if(error)return say('m',error.message);
+    if(up&&!data.session)return say('m','Check your email to confirm your account, then sign in.',true);
+    boot()};
+}
+
+/* ---------- Business setup ---------- */
+function createBizView(){
+  app.innerHTML=`<div class="center"><form class="panel" id="bf"><div class="brand">Loyalo</div><h1 style="font-size:2rem;margin-top:10px">Set up your business</h1>
+  <label for="bn">Business name</label><input id="bn" required>
+  <label for="bs">Link name</label><input id="bs" required pattern="[a-z0-9\\-]{3,40}" placeholder="e.g. corner-coffee">
+  <p class="mute">Lowercase letters, numbers and dashes. Customers will join at this link.</p>
+  <label for="bi">Industry</label><select id="bi"><option>Coffee shop</option><option>Restaurant</option><option>Barbershop</option><option>Hair salon</option><option>Clothing store</option><option>Gym</option><option>Car wash</option><option>Supermarket</option><option>Other</option></select>
+  <button class="btn" style="width:100%">Create business</button><div id="m"></div></form></div>`;
+  $('bn').oninput=()=>{if(!$('bs').dataset.t)$('bs').value=$('bn').value.toLowerCase().replace(/[^a-z0-9]+/g,'-').replace(/^-|-$/g,'')};
+  $('bs').oninput=()=>$('bs').dataset.t=1;
+  $('bf').onsubmit=async e=>{e.preventDefault();const btn=e.target.querySelector('button');busy(btn,true);
+    const {error}=await sb.rpc('create_business',{p_name:$('bn').value,p_slug:$('bs').value,p_industry:$('bi').value});
+    busy(btn,false);if(error)return say('m',error.message.includes('duplicate')?'That link name is taken. Try another.':error.message);boot()};
+}
+
+/* ---------- Dashboard ---------- */
+async function loadData(){
+  const [c,l,m]=await Promise.all([
+    sb.from('customers_with_age').select('*').eq('business_id',S.biz.id).order('created_at',{ascending:false}),
+    sb.from('ledger').select('customer_id,delta').eq('business_id',S.biz.id),
+    sb.from('business_members').select('user_id,role').eq('business_id',S.biz.id)]);
+  S.customers=c.data||[];S.members=m.data||[];S.bal={};
+  (l.data||[]).forEach(r=>S.bal[r.customer_id]=(S.bal[r.customer_id]||0)+Number(r.delta));
+}
+async function dash(){
+  await loadData();
+  const wk=Date.now()-7*864e5,nw=S.customers.filter(c=>new Date(c.created_at)>wk).length,bd=S.customers.filter(c=>c.birthday_today).length;
+  const tabs=[['customers','Customers'],['link','Join link'],['staff','Staff'],['settings','Settings']];
+  app.innerHTML=`<div class="wrap"><nav class="top"><div class="brand">${esc(S.biz.name)}</div><div><span class="mute">${esc(S.user.email)}</span> <button class="btn ghost sm" id="so">Sign out</button></div></nav>
+  <div class="stats"><div class="stat"><b>${S.customers.length}</b>Customers</div><div class="stat"><b>${nw}</b>Joined this week</div><div class="stat"><b>${bd}</b>Birthdays today</div></div>
+  <div class="tabs" role="tablist">${tabs.map(t=>`<button class="tab" role="tab" data-t="${t[0]}" aria-selected="${S.tab===t[0]}">${t[1]}</button>`).join('')}</div><div id="pane"></div></div>`;
+  $('so').onclick=async()=>{await sb.auth.signOut();boot()};
+  document.querySelectorAll('.tab').forEach(b=>b.onclick=()=>{S.tab=b.dataset.t;dash()});
+  ({customers:paneCustomers,link:paneLink,staff:paneStaff,settings:paneSettings})[S.tab]();
+}
+function paneCustomers(){
+  const q=S.q.toLowerCase(),list=S.customers.filter(c=>(c.first_name+' '+c.surname+' '+c.email+' '+c.phone).toLowerCase().includes(q));
+  $('pane').innerHTML=`<div class="panel wide"><input id="sq" placeholder="Search name, email or phone" value="${esc(S.q)}" style="max-width:340px;margin-bottom:12px">
+  ${list.length?`<div class="scroll"><table><thead><tr><th>Name</th><th>Age</th><th>Contact</th><th>Stamps</th><th></th></tr></thead><tbody>${list.map(c=>`<tr><td>${esc(c.first_name)} ${esc(c.surname)} ${c.birthday_today?`<span class="badge">Birthday: ${esc(S.biz.birthday_reward||'free drink')}</span>`:''}</td><td>${c.age}</td><td>${esc(c.email)}<br><span class="mute">${esc(c.phone)}</span></td><td>${S.bal[c.id]||0}</td><td><button class="btn sm" data-add="${c.id}">Add stamp</button></td></tr>`).join('')}</tbody></table></div>`
+  :`<p class="mute">${S.customers.length?'No customers match your search.':'No customers yet. Share your join link so people can sign up.'}</p>`}</div>`;
+  $('sq').oninput=e=>{S.q=e.target.value;paneCustomers();const i=$('sq');i.focus();i.setSelectionRange(99,99)};
+  document.querySelectorAll('[data-add]').forEach(b=>b.onclick=async()=>{busy(b,true);
+    const {error}=await sb.from('ledger').insert({business_id:S.biz.id,customer_id:b.dataset.add,delta:1,reason:'visit',created_by:S.user.id});
+    if(error){busy(b,false);return alert(error.message)}S.bal[b.dataset.add]=(S.bal[b.dataset.add]||0)+1;paneCustomers()});
+}
+function paneLink(){
+  const url=location.origin+location.pathname+'?b='+S.biz.slug;
+  $('pane').innerHTML=`<div class="panel wide"><h3>Customer join link</h3><p class="mute">Print the QR code at your till. Customers scan it and register.</p><div class="link">${esc(url)}</div><div class="qr" id="qr"></div><div><button class="btn ghost sm" id="cp">Copy link</button></div></div>`;
+  new QRCode($('qr'),{text:url,width:180,height:180});
+  $('cp').onclick=()=>navigator.clipboard.writeText(url).then(()=>$('cp').textContent='Copied');
+}
+function paneStaff(){
+  const own=S.role==='owner';
+  $('pane').innerHTML=`<div class="panel wide"><h3>Team</h3><div class="scroll"><table><tbody>${S.members.map(m=>`<tr><td>${m.user_id===S.user.id?'You':'Team member '+m.user_id.slice(0,6)}</td><td>${esc(m.role)}</td><td>${own&&m.user_id!==S.user.id?`<button class="btn warn sm" data-rm="${m.user_id}">Remove</button>`:''}</td></tr>`).join('')}</tbody></table></div>
+  ${own?`<form id="sf" class="row" style="margin-top:16px;align-items:end"><div><label for="se">Staff email</label><input id="se" type="email" required></div><div><label for="sr">Role</label><select id="sr"><option value="staff">Staff</option><option value="manager">Manager</option></select></div><button class="btn" style="grid-column:1/-1;margin-top:4px">Add staff member</button></form><p class="mute">They need to create a Loyalo account with this email first, then you can add them here.</p><div id="m"></div>`:'<p class="mute">Only the owner can add or remove staff.</p>'}</div>`;
+  if(own){$('sf').onsubmit=async e=>{e.preventDefault();const {error}=await sb.rpc('add_staff',{p_business:S.biz.id,p_email:$('se').value,p_role:$('sr').value});if(error)return say('m',error.message);dash()};
+    document.querySelectorAll('[data-rm]').forEach(b=>b.onclick=async()=>{if(!confirm('Remove this team member?'))return;await sb.from('business_members').delete().eq('business_id',S.biz.id).eq('user_id',b.dataset.rm);dash()})}
+}
+function paneSettings(){
+  const own=S.role==='owner';
+  $('pane').innerHTML=`<form class="panel" id="st"><h3>Settings</h3>
+  <label for="sn">Business name</label><input id="sn" value="${esc(S.biz.name)}" ${own?'':'disabled'}>
+  <label for="sb">Birthday reward</label><input id="sb" value="${esc(S.biz.birthday_reward||'')}" ${own?'':'disabled'}>
+  <label for="sc">Card colour</label><input id="sc" type="color" value="${esc((S.biz.brand&&S.biz.brand.color)||'#0e3b38')}" ${own?'':'disabled'} style="height:44px;padding:4px">
+  ${own?'<button class="btn">Save changes</button>':'<p class="mute">Only the owner can change settings.</p>'}<div id="m"></div></form>`;
+  if(own)$('st').onsubmit=async e=>{e.preventDefault();
+    const {data,error}=await sb.from('businesses').update({name:$('sn').value,birthday_reward:$('sb').value,brand:{...S.biz.brand,color:$('sc').value}}).eq('id',S.biz.id).select().single();
+    if(error)return say('m',error.message);S.biz=data;say('m','Saved',true)};
+}
+
+/* ---------- Boot ---------- */
+async function boot(){
+  const slug=new URLSearchParams(location.search).get('b');
+  if(slug)return registerView(slug);
+  const {data:{session}}=await sb.auth.getSession();
+  if(!session){S.user=null;return authView('in')}
+  S.user=session.user;
+  const {data,error}=await sb.from('business_members').select('role,businesses(*)').eq('user_id',S.user.id).limit(1);
+  if(error){app.innerHTML=`<div class="center"><div class="panel"><h2>Couldn't load your account</h2><p class="mute">${esc(error.message)}</p></div></div>`;return}
+  if(!data.length)return createBizView();
+  S.biz=data[0].businesses;S.role=data[0].role;
+  const c=(S.biz.brand&&S.biz.brand.color);if(c){document.documentElement.style.setProperty('--accent',c)}
+  dash();
+}
+boot();
+</script>
+</body>
+</html>
