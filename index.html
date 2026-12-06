@@ -8,7 +8,7 @@
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
 <style>
-:root{--ink:#0e3b38;--ink2:#14524e;--mint:#dff0ea;--bg:#f2f6f5;--line:#d3e0dc;--sun:#f2a43a;--text:#16302d;--mute:#5d7672;--bad:#b3261e;--accent:#0e3b38}
+:root{--ink:#0e3b38;--ink2:#14524e;--mint:#dff0ea;--bg:#f2f6f5;--line:#d3e0dc;--sun:#f2a43a;--text:#16302d;--mute:#5d7672;--bad:#b3261e;--accent:#0e3b38;--c1:var(--accent);--c2:var(--sun)}
 *{box-sizing:border-box}
 body{margin:0;font:16px/1.5 Figtree,system-ui,sans-serif;color:var(--text);background:var(--bg)}
 h1,h2,h3{font-family:'Bricolage Grotesque',sans-serif;margin:0;line-height:1.1}
@@ -46,6 +46,22 @@ th{font-weight:600;color:var(--mute)}
 .card .n{font:800 1.5rem 'Bricolage Grotesque'}
 .qr{display:inline-block;padding:12px;background:#fff;border:1px solid var(--line);border-radius:12px;margin:14px 0}
 .link{word-break:break-all;background:var(--mint);padding:10px;border-radius:8px;font-size:.9rem}
+.chart{background:#fff;border:1px solid var(--line);border-radius:14px;padding:20px 20px 12px;margin-bottom:18px}
+.chead{display:flex;justify-content:space-between;align-items:center;gap:12px}
+.chead h2{font-size:1.15rem;font-weight:600}
+.dd{position:relative}
+.ddb{display:inline-flex;align-items:center;gap:6px;background:transparent;border:0;border-radius:8px;padding:8px 12px;font-weight:500;color:var(--accent);cursor:pointer}
+.ddb:hover{background:var(--mint)}
+.ddm{position:absolute;right:0;top:calc(100% + 4px);width:132px;background:#fff;border:1px solid var(--line);border-radius:12px;padding:6px;box-shadow:0 8px 24px rgba(14,59,56,.14);z-index:20}
+.ddm button{display:block;width:100%;text-align:left;background:transparent;border:0;padding:8px 10px;border-radius:8px;cursor:pointer;color:var(--text)}
+.ddm button:hover{background:var(--bg)}.ddm button[aria-checked=true]{color:var(--accent);font-weight:600}
+.cbox{position:relative;width:100%;margin-top:14px}
+.ct{font-size:14px;font-weight:500;fill:var(--mute)}.ct.on{fill:var(--text)}
+.ctip{position:absolute;top:6px;min-width:150px;background:#fff;color:var(--text);border:1px solid var(--line);border-radius:8px;padding:8px 10px;display:flex;flex-direction:column;gap:7px;box-shadow:0 6px 14px rgba(14,59,56,.1),0 10px 32px rgba(14,59,56,.08);pointer-events:none;z-index:5}
+.ctip[hidden]{display:none}
+.tdate{display:flex;align-items:center;gap:5px;font-size:.72rem;color:var(--mute)}
+.trow{display:flex;justify-content:space-between;gap:16px;font-size:.78rem}.trow span{display:flex;align-items:center;gap:6px;color:var(--mute)}.trow i{width:7px;height:7px;border-radius:2px;display:inline-block}.trow b{font-weight:600}
+.cempty{position:absolute;left:0;right:0;top:42%;text-align:center;color:var(--mute);font-size:.92rem;pointer-events:none}
 </style>
 </head>
 <body>
@@ -56,7 +72,7 @@ const SB_KEY='eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZ
 const sb=supabase.createClient(SB_URL,SB_KEY);
 const $=id=>document.getElementById(id), app=$('app');
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-const S={user:null,biz:null,role:null,customers:[],bal:{},members:[],tab:'customers',q:''};
+const S={user:null,biz:null,role:null,customers:[],bal:{},members:[],ledger:[],range:'weekly',tab:'customers',q:''};
 const say=(id,t,ok)=>{const e=$(id);if(e){e.textContent=t;e.className='msg'+(ok?' ok':'')}};
 const busy=(b,on)=>{b.disabled=on};
 
@@ -121,18 +137,18 @@ function createBizView(){
 async function loadData(){
   const [c,l,m]=await Promise.all([
     sb.from('customers_with_age').select('*').eq('business_id',S.biz.id).order('created_at',{ascending:false}),
-    sb.from('ledger').select('customer_id,delta').eq('business_id',S.biz.id),
+    sb.from('ledger').select('customer_id,delta,created_at').eq('business_id',S.biz.id),
     sb.from('business_members').select('user_id,role').eq('business_id',S.biz.id)]);
-  S.customers=c.data||[];S.members=m.data||[];S.bal={};
+  S.customers=c.data||[];S.members=m.data||[];S.ledger=l.data||[];S.bal={};
   (l.data||[]).forEach(r=>S.bal[r.customer_id]=(S.bal[r.customer_id]||0)+Number(r.delta));
 }
 async function dash(){
   await loadData();
-  const wk=Date.now()-7*864e5,nw=S.customers.filter(c=>new Date(c.created_at)>wk).length,bd=S.customers.filter(c=>c.birthday_today).length;
   const tabs=[['customers','Customers'],['link','Join link'],['staff','Staff'],['settings','Settings']];
   app.innerHTML=`<div class="wrap"><nav class="top"><div class="brand">${esc(S.biz.name)}</div><div><span class="mute">${esc(S.user.email)}</span> <button class="btn ghost sm" id="so">Sign out</button></div></nav>
-  <div class="stats"><div class="stat"><b>${S.customers.length}</b>Customers</div><div class="stat"><b>${nw}</b>Joined this week</div><div class="stat"><b>${bd}</b>Birthdays today</div></div>
+  <section class="chart"><div class="chead"><h2>Customer activity</h2><div class="dd"><button class="ddb" id="rng" aria-haspopup="menu" aria-expanded="false"><span id="rlab">${RANGES[S.range]}</span><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m6 9 6 6 6-6"/></svg></button><div class="ddm" id="rngm" role="menu" hidden>${Object.entries(RANGES).map(([k,v])=>`<button role="menuitemradio" data-r="${k}" aria-checked="${S.range===k}">${v}</button>`).join('')}</div></div></div><div class="cbox" id="cbox"></div></section>
   <div class="tabs" role="tablist">${tabs.map(t=>`<button class="tab" role="tab" data-t="${t[0]}" aria-selected="${S.tab===t[0]}">${t[1]}</button>`).join('')}</div><div id="pane"></div></div>`;
+  initChart();
   $('so').onclick=async()=>{await sb.auth.signOut();boot()};
   document.querySelectorAll('.tab').forEach(b=>b.onclick=()=>{S.tab=b.dataset.t;dash()});
   ({customers:paneCustomers,link:paneLink,staff:paneStaff,settings:paneSettings})[S.tab]();
@@ -170,6 +186,78 @@ function paneSettings(){
   if(own)$('st').onsubmit=async e=>{e.preventDefault();
     const {data,error}=await sb.from('businesses').update({name:$('sn').value,birthday_reward:$('sb').value,brand:{...S.biz.brand,color:$('sc').value}}).eq('id',S.biz.id).select().single();
     if(error)return say('m',error.message);S.biz=data;say('m','Saved',true)};
+}
+
+/* ---------- Activity chart ---------- */
+const RANGES={weekly:'Weekly',monthly:'Monthly',yearly:'Yearly'};
+const L='en-GB';
+const fmtTick={weekly:d=>d.toLocaleDateString(L,{weekday:'short'}),monthly:d=>d.toLocaleDateString(L,{day:'numeric',month:'short'}),yearly:d=>d.toLocaleDateString(L,{month:'short'})};
+const fmtTip={weekly:d=>d.toLocaleDateString(L,{weekday:'short',day:'numeric',month:'short',year:'numeric'}),monthly:d=>d.toLocaleDateString(L,{day:'numeric',month:'short',year:'numeric'}),yearly:d=>d.toLocaleDateString(L,{month:'long',year:'numeric'})};
+function chartSeries(range){
+  const now=new Date(),pts=[];
+  if(range==='yearly'){
+    for(let i=11;i>=0;i--){const d=new Date(now.getFullYear(),now.getMonth()-i,1);pts.push({t:d.getTime(),end:new Date(d.getFullYear(),d.getMonth()+1,1).getTime(),a:0,b:0})}
+  }else{
+    const n=range==='weekly'?7:28;
+    for(let i=n-1;i>=0;i--){const d=new Date(now.getFullYear(),now.getMonth(),now.getDate()-i);pts.push({t:d.getTime(),end:new Date(d.getFullYear(),d.getMonth(),d.getDate()+1).getTime(),a:0,b:0})}
+  }
+  const place=(ts,k,v)=>{const x=new Date(ts).getTime();for(const p of pts)if(x>=p.t&&x<p.end){p[k]+=v;break}};
+  S.customers.forEach(c=>place(c.created_at,'a',1));
+  S.ledger.forEach(r=>{if(Number(r.delta)>0)place(r.created_at,'b',Number(r.delta))});
+  return pts;
+}
+function chartTicks(range,n){
+  if(range==='weekly')return [...Array(n).keys()];
+  if(range==='monthly')return [0,7,14,21];
+  return [...Array(n).keys()].filter(i=>i%2===0);
+}
+function drawChart(){
+  const box=$('cbox');if(!box)return;
+  const W=Math.max(280,Math.round(box.clientWidth)),H=288,ml=24,mr=24,mt=12,mb=32;S.cw=box.clientWidth;
+  const pts=chartSeries(S.range),n=pts.length,iw=W-ml-mr,ih=H-mt-mb;
+  const max=Math.max(1,...pts.map(p=>Math.max(p.a,p.b))),empty=pts.every(p=>!p.a&&!p.b);
+  const X=i=>ml+i*iw/(n-1),Y=v=>mt+ih*(1-v/(max*1.1));
+  const line=k=>pts.map((p,i)=>(i?'L':'M')+X(i).toFixed(1)+' '+Y(p[k]).toFixed(1)).join('');
+  const area=line('a')+`L${X(n-1).toFixed(1)} ${mt+ih}L${X(0).toFixed(1)} ${mt+ih}Z`;
+  const ticks=chartTicks(S.range,n),pp=ticks[ticks.length-1]===n-1?ticks:[...ticks,n-1];
+  const mids=pp.slice(0,-1).map((t,i)=>t+(pp[i+1]-t)/2);
+  const vline=(i,dash)=>`<line x1="${X(i).toFixed(1)}" x2="${X(i).toFixed(1)}" y1="${mt}" y2="${mt+ih}" stroke="var(--line)" ${dash?'stroke-dasharray="6 6"':''}/>`;
+  box.innerHTML=`<svg id="csvg" width="${W}" height="${H}" viewBox="0 0 ${W} ${H}" role="img" aria-label="Sign-ups and stamps issued over time" style="display:block">
+  <defs><linearGradient id="cg" x1="0" y1="0" x2="0" y2="1"><stop offset="5%" stop-color="var(--c1)" stop-opacity=".22"/><stop offset="95%" stop-color="var(--c1)" stop-opacity=".02"/></linearGradient></defs>
+  ${ticks.map(t=>vline(t)).join('')}${mids.map(m=>vline(m,1)).join('')}
+  <path d="${area}" fill="url(#cg)"/><path d="${line('a')}" fill="none" stroke="var(--c1)" stroke-width="1.75" stroke-linejoin="round"/>
+  <path d="${line('b')}" fill="none" stroke="var(--c2)" stroke-width="1.75" stroke-linejoin="round"/>
+  ${ticks.map(t=>`<text class="ct" data-i="${t}" x="${X(t).toFixed(1)}" y="${H-8}" text-anchor="middle">${fmtTick[S.range](new Date(pts[t].t))}</text>`).join('')}
+  <line id="ccur" y1="${mt}" y2="${mt+ih}" stroke="var(--c1)" stroke-width="1.5" visibility="hidden"/>
+  <circle id="cda" r="4" fill="#fff" stroke="var(--c1)" stroke-width="2" visibility="hidden"/>
+  <circle id="cdb" r="4" fill="#fff" stroke="var(--c2)" stroke-width="2" visibility="hidden"/>
+  <rect id="cov" x="0" y="0" width="${W}" height="${H}" fill="transparent" style="touch-action:pan-y"/></svg>
+  ${empty?'<div class="cempty">No activity in this period yet</div>':''}
+  <div class="ctip" id="ctip" hidden></div>`;
+  const cur=$('ccur'),da=$('cda'),db=$('cdb'),tip=$('ctip'),ov=$('cov');
+  const show=i=>{const p=pts[i],x=X(i);
+    cur.setAttribute('x1',x);cur.setAttribute('x2',x);da.setAttribute('cx',x);da.setAttribute('cy',Y(p.a));db.setAttribute('cx',x);db.setAttribute('cy',Y(p.b));
+    [cur,da,db].forEach(e=>e.setAttribute('visibility','visible'));
+    tip.innerHTML=`<div class="tdate"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="18" rx="2"/><path d="M16 2v4M8 2v4M3 10h18"/></svg><span>${fmtTip[S.range](new Date(p.t))}</span></div>
+    <div class="trow"><span><i style="background:var(--c1)"></i>Sign-ups</span><b>${p.a.toLocaleString()}</b></div>
+    <div class="trow"><span><i style="background:var(--c2)"></i>Stamps</span><b>${p.b.toLocaleString()}</b></div>`;
+    tip.hidden=false;const w=tip.offsetWidth;tip.style.left=Math.max(0,(x+12+w>W?x-12-w:x+12))+'px';
+    box.querySelectorAll('.ct').forEach(t=>t.classList.toggle('on',+t.dataset.i===i))};
+  const hide=()=>{[cur,da,db].forEach(e=>e.setAttribute('visibility','hidden'));tip.hidden=true;box.querySelectorAll('.ct').forEach(t=>t.classList.remove('on'))};
+  ov.onpointermove=e=>{const r=ov.getBoundingClientRect(),x=(e.clientX-r.left)*(W/r.width);show(Math.max(0,Math.min(n-1,Math.round((x-ml)/(iw/(n-1))))))};
+  ov.onpointerleave=hide;
+}
+function initChart(){
+  const b=$('rng'),m=$('rngm'),box=$('cbox');
+  b.onclick=e=>{e.stopPropagation();m.hidden=!m.hidden;b.setAttribute('aria-expanded',String(!m.hidden))};
+  m.querySelectorAll('button').forEach(x=>x.onclick=()=>{S.range=x.dataset.r;$('rlab').textContent=RANGES[S.range];
+    m.querySelectorAll('button').forEach(y=>y.setAttribute('aria-checked',String(y===x)));m.hidden=true;b.setAttribute('aria-expanded','false');drawChart()});
+  if(!window._ddClose){window._ddClose=1;
+    document.addEventListener('click',()=>{const m=$('rngm');if(m)m.hidden=true});
+    document.addEventListener('keydown',e=>{if(e.key==='Escape'){const m=$('rngm');if(m)m.hidden=true}})}
+  if(S.ro)S.ro.disconnect();
+  S.ro=new ResizeObserver(()=>{if(Math.round(box.clientWidth)!==Math.round(S.cw||0))drawChart()});S.ro.observe(box);
+  drawChart();
 }
 
 /* ---------- Boot ---------- */
