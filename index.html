@@ -62,6 +62,47 @@ th{font-weight:600;color:var(--mute)}
 .tdate{display:flex;align-items:center;gap:5px;font-size:.72rem;color:var(--mute)}
 .trow{display:flex;justify-content:space-between;gap:16px;font-size:.78rem}.trow span{display:flex;align-items:center;gap:6px;color:var(--mute)}.trow i{width:7px;height:7px;border-radius:2px;display:inline-block}.trow b{font-weight:600}
 .cempty{position:absolute;left:0;right:0;top:42%;text-align:center;color:var(--mute);font-size:.92rem;pointer-events:none}
+.shell{display:grid;grid-template-columns:232px 1fr;min-height:100vh}
+.side{background:var(--accent);color:#fff;padding:24px 14px;position:sticky;top:0;height:100vh;display:flex;flex-direction:column;gap:22px}
+.sbrand{font:800 1.3rem 'Bricolage Grotesque',sans-serif;padding:0 10px;overflow-wrap:anywhere}
+.side nav{display:flex;flex-direction:column;gap:4px}
+.nv{display:flex;align-items:center;gap:10px;background:transparent;color:rgba(255,255,255,.78);border:0;border-radius:10px;padding:10px 12px;cursor:pointer;font-weight:500;text-align:left}
+.nv:hover{background:rgba(255,255,255,.08);color:#fff}.nv[aria-current=true]{background:rgba(255,255,255,.16);color:#fff}
+.nv:focus-visible{outline:3px solid var(--sun)}
+.main{padding:28px;min-width:0;max-width:1120px;width:100%}
+.mh{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;margin-bottom:22px}
+.mh h1{font-size:1.8rem}
+.kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:14px;margin-bottom:18px}
+.kpi{background:#fff;border:1px solid var(--line);border-radius:14px;padding:18px;display:flex;flex-direction:column;gap:4px}
+.kpi span{color:var(--mute);font-size:.9rem}.kpi b{font:800 2.2rem 'Bricolage Grotesque',sans-serif;line-height:1.1}
+.up{color:#1c7a4a;font-weight:600}.dn{color:var(--bad);font-weight:600}
+.grid2{display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:14px}
+.panel.wide h3{margin-bottom:8px}
+.li{display:flex;justify-content:space-between;align-items:center;gap:10px;width:100%;background:transparent;border:0;border-bottom:1px solid var(--line);padding:11px 2px;text-align:left;color:var(--text)}
+button.li{cursor:pointer}button.li:hover{background:var(--bg)}.li:last-child{border-bottom:0}
+.chips{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:12px}
+.chip{background:#fff;border:1px solid var(--line);border-radius:999px;padding:6px 14px;cursor:pointer;font-weight:500}
+.chip span{color:var(--mute);margin-left:4px}.chip[aria-pressed=true]{background:var(--accent);color:#fff;border-color:var(--accent)}.chip[aria-pressed=true] span{color:rgba(255,255,255,.75)}
+.tools{display:flex;gap:10px;align-items:center;justify-content:space-between;flex-wrap:wrap;margin-bottom:12px}.tools input{max-width:340px}
+.lk{background:none;border:0;padding:0;font-weight:600;color:var(--accent);cursor:pointer;text-align:left}.lk:hover{text-decoration:underline}
+.act{display:flex;gap:6px;flex-wrap:wrap}
+.badge.ok{background:var(--mint);color:var(--ink2)}
+.ov{position:fixed;inset:0;background:rgba(14,30,28,.5);display:grid;place-items:center;padding:16px;z-index:50}
+.dlg{background:#fff;border-radius:16px;padding:26px;width:100%;max-width:480px;max-height:90vh;overflow:auto;position:relative}
+.x{position:absolute;top:12px;right:14px;background:none;border:0;font-size:1.6rem;cursor:pointer;color:var(--mute)}
+.pbar{height:10px;background:var(--mint);border-radius:99px;overflow:hidden;margin-top:14px}.pbar i{display:block;height:100%;background:var(--accent);border-radius:99px}
+@media(max-width:760px){.shell{display:block}
+.side{position:fixed;bottom:0;left:0;right:0;top:auto;height:auto;flex-direction:row;padding:6px;z-index:40}
+.sbrand{display:none}.side nav{flex-direction:row;width:100%;justify-content:space-around}
+.nv{flex-direction:column;gap:2px;font-size:.68rem;padding:6px 4px}.main{padding:18px 14px 90px}.mh h1{font-size:1.5rem}}
+.av{display:inline-grid;place-items:center;width:30px;height:30px;border-radius:50%;background:var(--mint);color:var(--ink2);font:700 .72rem Figtree,sans-serif;margin-right:10px;vertical-align:middle;font-style:normal;flex:none}
+.li .av{margin-right:10px}
+.mini{width:70px;height:5px;background:var(--mint);border-radius:9px;overflow:hidden;margin-bottom:5px}.mini i{display:block;height:100%;background:var(--accent)}
+.leg{display:flex;gap:14px;margin-top:4px;font-size:.85rem;color:var(--mute)}.leg span{display:flex;align-items:center;gap:6px}.leg i{width:8px;height:8px;border-radius:2px;display:inline-block}
+.kpi.hero{background:var(--accent);border-color:var(--accent);color:#fff}.kpi.hero span,.kpi.hero small{color:rgba(255,255,255,.8)!important}
+.sub{margin:4px 0 0}
+.kpi{box-shadow:0 1px 2px rgba(14,59,56,.04)}
+@media(max-width:760px){.kpis{grid-template-columns:1fr 1fr;gap:10px}.kpi{padding:14px}.kpi b{font-size:1.7rem}.em{display:none}.chart{padding:16px 12px 8px}.grid2{grid-template-columns:1fr}}
 </style>
 </head>
 <body>
@@ -72,7 +113,7 @@ const SB_KEY='eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZ
 const sb=supabase.createClient(SB_URL,SB_KEY);
 const $=id=>document.getElementById(id), app=$('app');
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-const S={user:null,biz:null,role:null,customers:[],bal:{},members:[],ledger:[],range:'weekly',tab:'customers',q:''};
+const S={user:null,biz:null,role:null,customers:[],bal:{},members:[],ledger:[],range:'weekly',tab:'overview',filter:'all',last:{},q:''};
 const say=(id,t,ok)=>{const e=$(id);if(e){e.textContent=t;e.className='msg'+(ok?' ok':'')}};
 const busy=(b,on)=>{b.disabled=on};
 
@@ -135,33 +176,98 @@ function createBizView(){
 
 /* ---------- Dashboard ---------- */
 async function loadData(){
-  const [c,l,m]=await Promise.all([
+  const [c,l,m,st]=await Promise.all([
     sb.from('customers_with_age').select('*').eq('business_id',S.biz.id).order('created_at',{ascending:false}),
-    sb.from('ledger').select('customer_id,delta,created_at').eq('business_id',S.biz.id),
-    sb.from('business_members').select('user_id,role').eq('business_id',S.biz.id)]);
-  S.customers=c.data||[];S.members=m.data||[];S.ledger=l.data||[];S.bal={};
-  (l.data||[]).forEach(r=>S.bal[r.customer_id]=(S.bal[r.customer_id]||0)+Number(r.delta));
+    sb.from('ledger').select('customer_id,delta,reason,created_at').eq('business_id',S.biz.id),
+    sb.from('business_members').select('user_id,role').eq('business_id',S.biz.id),
+    sb.rpc('list_staff',{p_business:S.biz.id})]);
+  S.customers=c.data||[];S.members=(st&&!st.error&&st.data)||m.data||[];S.ledger=l.data||[];S.bal={};S.last={};
+  S.ledger.forEach(r=>{S.bal[r.customer_id]=(S.bal[r.customer_id]||0)+Number(r.delta);
+    if(r.delta>0){const t=+new Date(r.created_at);if(t>(S.last[r.customer_id]||0))S.last[r.customer_id]=t}});
 }
-async function dash(){
-  await loadData();
-  const tabs=[['customers','Customers'],['link','Join link'],['staff','Staff'],['settings','Settings']];
-  app.innerHTML=`<div class="wrap"><nav class="top"><div class="brand">${esc(S.biz.name)}</div><div><span class="mute">${esc(S.user.email)}</span> <button class="btn ghost sm" id="so">Sign out</button></div></nav>
-  <section class="chart"><div class="chead"><h2>Customer activity</h2><div class="dd"><button class="ddb" id="rng" aria-haspopup="menu" aria-expanded="false"><span id="rlab">${RANGES[S.range]}</span><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m6 9 6 6 6-6"/></svg></button><div class="ddm" id="rngm" role="menu" hidden>${Object.entries(RANGES).map(([k,v])=>`<button role="menuitemradio" data-r="${k}" aria-checked="${S.range===k}">${v}</button>`).join('')}</div></div></div><div class="cbox" id="cbox"></div></section>
-  <div class="tabs" role="tablist">${tabs.map(t=>`<button class="tab" role="tab" data-t="${t[0]}" aria-selected="${S.tab===t[0]}">${t[1]}</button>`).join('')}</div><div id="pane"></div></div>`;
-  initChart();
+const DAY=864e5,goal=()=>+(S.biz.brand&&S.biz.brand.goal)||8,rwName=()=>(S.biz.brand&&S.biz.brand.reward)||'Free reward';
+const ready=c=>(S.bal[c.id]||0)>=goal(),lastSeen=c=>S.last[c.id]||+new Date(c.created_at);
+const FILT={all:['All',()=>1],ready:['Reward ready',ready],new:['New this week',c=>+new Date(c.created_at)>Date.now()-7*DAY],bday:['Birthdays this month',c=>+c.dob.slice(5,7)===new Date().getMonth()+1],idle:['Inactive 30 days',c=>lastSeen(c)<Date.now()-30*DAY]};
+const NAV=[['overview','Overview','M3 12 12 4l9 8M5 10v10h14V10'],['customers','Customers','M16 11a4 4 0 1 0-8 0M4 20c0-4 4-6 8-6s8 2 8 6'],['rewards','Rewards','M20 12v9H4v-9M2 7h20v5H2zM12 21V7M12 7C9 7 8 3 10 3s2 4 2 4zM12 7c3 0 4-4 2-4s-2 4-2 4z'],['link','Join link','M10 14a4 4 0 0 0 6 0l3-3a4 4 0 0 0-6-6l-1 1M14 10a4 4 0 0 0-6 0l-3 3a4 4 0 0 0 6 6l1-1'],['staff','Staff','M17 20v-2a4 4 0 0 0-4-4H7a4 4 0 0 0-4 4v2M10 10a4 4 0 1 0 0-8 4 4 0 0 0 0 8M21 20v-2a4 4 0 0 0-3-3.9'],['settings','Settings','M12 15a3 3 0 1 0 0-6 3 3 0 0 0 0 6M19 12l2-1-2-4-2 1-2-1-1-2H9L8 7 6 8 4 7l-2 4 2 1v2l-2 1 2 4 2-1 2 1 1 2h4l1-2 2-1 2 1 2-4-2-1z']];
+const ic=d=>`<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="${d}"/></svg>`;
+const av=c=>`<i class="av">${esc((c.first_name[0]||'')+(c.surname[0]||''))}</i>`;
+const ago=t=>{const d=Math.floor((Date.now()-t)/DAY);return d<1?'today':d===1?'yesterday':d+' days ago'};
+const nextB=dob=>{const [y,m,d]=dob.split('-').map(Number),t=new Date();t.setHours(0,0,0,0);let n=new Date(t.getFullYear(),m-1,d);if(n<t)n=new Date(t.getFullYear()+1,m-1,d);return{days:Math.round((n-t)/DAY),turns:n.getFullYear()-y}};
+async function dash(){await loadData();render()}
+function render(){
+  const cur=NAV.find(n=>n[0]===S.tab);
+  app.innerHTML=`<div class="shell"><aside class="side"><div class="sbrand">${esc(S.biz.name)}</div><nav>${NAV.map(n=>`<button class="nv" data-t="${n[0]}" aria-current="${S.tab===n[0]}">${ic(n[2])}<span>${n[1]}</span></button>`).join('')}</nav></aside>
+  <main class="main"><header class="mh"><div><h1>${cur[1]}</h1>${S.tab==='overview'?`<p class="mute sub">${(h=>h<12?'Good morning':h<18?'Good afternoon':'Good evening')(new Date().getHours())} · ${new Date().toLocaleDateString('en-GB',{weekday:'long',day:'numeric',month:'long'})}</p>`:''}</div><div><span class="mute em">${esc(S.user.email)}</span> <button class="btn ghost sm" id="so">Sign out</button></div></header><div id="pane"></div></main></div><div id="modal"></div>`;
   $('so').onclick=async()=>{await sb.auth.signOut();boot()};
-  document.querySelectorAll('.tab').forEach(b=>b.onclick=()=>{S.tab=b.dataset.t;dash()});
-  ({customers:paneCustomers,link:paneLink,staff:paneStaff,settings:paneSettings})[S.tab]();
+  document.querySelectorAll('.nv').forEach(b=>b.onclick=()=>{S.tab=b.dataset.t;render()});
+  ({overview:paneOverview,customers:paneCustomers,rewards:paneRewards,link:paneLink,staff:paneStaff,settings:paneSettings})[S.tab]();
+}
+async function ledgerAdd(cid,delta,reason){
+  const {error}=await sb.from('ledger').insert({business_id:S.biz.id,customer_id:cid,delta,reason,created_by:S.user.id});
+  if(error){alert(error.message);return false}
+  S.ledger.push({customer_id:cid,delta,reason,created_at:new Date().toISOString()});S.bal[cid]=(S.bal[cid]||0)+delta;if(delta>0)S.last[cid]=Date.now();return true}
+async function redeem(cid){const c=S.customers.find(x=>x.id===cid);if(!confirm(`Redeem "${rwName()}" for ${c.first_name} ${c.surname}? This removes ${goal()} stamps.`))return false;return ledgerAdd(cid,-goal(),'redeem')}
+function wire(){document.querySelectorAll('[data-add]').forEach(b=>b.onclick=async()=>{busy(b,true);if(await ledgerAdd(b.dataset.add,1,'visit'))render();else busy(b,false)});
+  document.querySelectorAll('[data-rd]').forEach(b=>b.onclick=async()=>{if(await redeem(b.dataset.rd))render()});
+  document.querySelectorAll('[data-open]').forEach(b=>b.onclick=()=>openProfile(b.dataset.open))}
+function paneOverview(){
+  const now=Date.now(),inR=(c,a,b)=>{const t=+new Date(c.created_at);return t>now-b*DAY&&t<=now-a*DAY};
+  const nw=S.customers.filter(c=>inR(c,0,7)).length,pw=S.customers.filter(c=>inR(c,7,14)).length;
+  const st=S.ledger.filter(r=>r.delta>0&&+new Date(r.created_at)>now-7*DAY).reduce((a,r)=>a+Number(r.delta),0);
+  const bds=S.customers.map(c=>({c,...nextB(c.dob)})).sort((a,b)=>a.days-b.days),bt=bds.filter(x=>x.days===0).length,bw=bds.filter(x=>x.days<=7).length;
+  const dl=nw>pw?`<span class="up">▲ ${nw-pw} vs last week</span>`:nw<pw?`<span class="dn">▼ ${pw-nw} vs last week</span>`:'<span class="mute">Same as last week</span>';
+  $('pane').innerHTML=`<div class="kpis"><div class="kpi hero"><span>Total customers</span><b>${S.customers.length}</b><small class="mute">${S.customers.filter(ready).length} reward${S.customers.filter(ready).length===1?'':'s'} ready</small></div>
+  <div class="kpi"><span>Joined this week</span><b>${nw}</b><small>${dl}</small></div>
+  <div class="kpi"><span>Stamps given this week</span><b>${st}</b><small class="mute">${S.ledger.filter(r=>r.reason==='redeem').length} redeemed in total</small></div>
+  <div class="kpi"><span>Birthdays today</span><b>${bt}</b><small class="mute">${bw} in the next 7 days</small></div></div>
+  <section class="chart"><div class="chead"><div><h2>Customer activity</h2><div class="leg"><span><i style="background:var(--c1)"></i>Sign-ups</span><span><i style="background:var(--c2)"></i>Stamps</span></div></div><div class="dd"><button class="ddb" id="rng" aria-haspopup="menu" aria-expanded="false"><span id="rlab">${RANGES[S.range]}</span><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m6 9 6 6 6-6"/></svg></button><div class="ddm" id="rngm" role="menu" hidden>${Object.entries(RANGES).map(([k,v])=>`<button role="menuitemradio" data-r="${k}" aria-checked="${S.range===k}">${v}</button>`).join('')}</div></div></div><div class="cbox" id="cbox"></div></section>
+  <div class="grid2"><div class="panel wide"><h3>Recent sign-ups</h3>${S.customers.length?S.customers.slice(0,5).map(c=>`<button class="li" data-open="${c.id}"><span>${av(c)}${esc(c.first_name)} ${esc(c.surname)}</span><span class="mute">${ago(+new Date(c.created_at))}</span></button>`).join(''):'<p class="mute">No customers yet. Share your join link.</p>'}</div>
+  <div class="panel wide"><h3>Upcoming birthdays</h3>${bds.filter(x=>x.days<=30).slice(0,5).map(x=>`<button class="li" data-open="${x.c.id}"><span>${av(x.c)}${esc(x.c.first_name)} ${esc(x.c.surname)} <span class="mute">turns ${x.turns}</span></span>${x.days===0?`<span class="badge">Today: ${esc(S.biz.birthday_reward||'free drink')}</span>`:`<span class="mute">in ${x.days} day${x.days===1?'':'s'}</span>`}</button>`).join('')||'<p class="mute">No birthdays in the next 30 days.</p>'}</div></div>`;
+  initChart();wire();
 }
 function paneCustomers(){
-  const q=S.q.toLowerCase(),list=S.customers.filter(c=>(c.first_name+' '+c.surname+' '+c.email+' '+c.phone).toLowerCase().includes(q));
-  $('pane').innerHTML=`<div class="panel wide"><input id="sq" placeholder="Search name, email or phone" value="${esc(S.q)}" style="max-width:340px;margin-bottom:12px">
-  ${list.length?`<div class="scroll"><table><thead><tr><th>Name</th><th>Age</th><th>Contact</th><th>Stamps</th><th></th></tr></thead><tbody>${list.map(c=>`<tr><td>${esc(c.first_name)} ${esc(c.surname)} ${c.birthday_today?`<span class="badge">Birthday: ${esc(S.biz.birthday_reward||'free drink')}</span>`:''}</td><td>${c.age}</td><td>${esc(c.email)}<br><span class="mute">${esc(c.phone)}</span></td><td>${S.bal[c.id]||0}</td><td><button class="btn sm" data-add="${c.id}">Add stamp</button></td></tr>`).join('')}</tbody></table></div>`
-  :`<p class="mute">${S.customers.length?'No customers match your search.':'No customers yet. Share your join link so people can sign up.'}</p>`}</div>`;
+  const q=S.q.toLowerCase(),f=FILT[S.filter]||FILT.all,list=S.customers.filter(c=>f[1](c)&&(c.first_name+' '+c.surname+' '+c.email+' '+c.phone).toLowerCase().includes(q));
+  $('pane').innerHTML=`<div class="panel wide"><div class="chips">${Object.entries(FILT).map(([k,v])=>`<button class="chip" data-f="${k}" aria-pressed="${S.filter===k}">${v[0]} <span>${S.customers.filter(v[1]).length}</span></button>`).join('')}</div>
+  <div class="tools"><input id="sq" placeholder="Search name, email or phone" value="${esc(S.q)}"><button class="btn ghost sm" id="csv">Export CSV (${list.length})</button></div>
+  ${list.length?`<div class="scroll"><table><thead><tr><th>Name</th><th>Age</th><th>Contact</th><th>Stamps</th><th>Last visit</th><th></th></tr></thead><tbody>${list.map(c=>`<tr><td>${av(c)}<button class="lk" data-open="${c.id}">${esc(c.first_name)} ${esc(c.surname)}</button> ${c.birthday_today?`<span class="badge">Birthday: ${esc(S.biz.birthday_reward||'free drink')}</span>`:''}</td><td>${c.age}</td><td>${esc(c.email)}<br><span class="mute">${esc(c.phone)}</span></td><td><div class="mini"><i style="width:${Math.min(100,(S.bal[c.id]||0)/goal()*100)}%"></i></div>${S.bal[c.id]||0}/${goal()} ${ready(c)?'<span class="badge ok">Reward ready</span>':''}</td><td class="mute">${S.last[c.id]?ago(S.last[c.id]):'Never'}</td><td><div class="act"><button class="btn sm" data-add="${c.id}">Add stamp</button>${ready(c)?`<button class="btn sm ghost" data-rd="${c.id}">Redeem</button>`:''}</div></td></tr>`).join('')}</tbody></table></div>`
+  :`<p class="mute">${S.customers.length?'No customers match.':'No customers yet. Share your join link so people can sign up.'}</p>`}</div>`;
   $('sq').oninput=e=>{S.q=e.target.value;paneCustomers();const i=$('sq');i.focus();i.setSelectionRange(99,99)};
-  document.querySelectorAll('[data-add]').forEach(b=>b.onclick=async()=>{busy(b,true);
-    const {error}=await sb.from('ledger').insert({business_id:S.biz.id,customer_id:b.dataset.add,delta:1,reason:'visit',created_by:S.user.id});
-    if(error){busy(b,false);return alert(error.message)}S.bal[b.dataset.add]=(S.bal[b.dataset.add]||0)+1;paneCustomers()});
+  document.querySelectorAll('[data-f]').forEach(b=>b.onclick=()=>{S.filter=b.dataset.f;paneCustomers()});
+  $('csv').onclick=()=>exportCsv(list);wire();
+}
+function exportCsv(list){
+  const q=v=>{let s=String(v??'');if(/^[=+\-@]/.test(s))s="'"+s;return '"'+s.replace(/"/g,'""')+'"'};
+  const rows=[['First name','Surname','Date of birth','Age','Email','Phone','Stamps','Last visit','Joined']].concat(list.map(c=>[c.first_name,c.surname,c.dob,c.age,c.email,c.phone,S.bal[c.id]||0,S.last[c.id]?new Date(S.last[c.id]).toISOString().slice(0,10):'',c.created_at.slice(0,10)]));
+  const a=document.createElement('a');a.href=URL.createObjectURL(new Blob(['\ufeff'+rows.map(r=>r.map(q).join(',')).join('\n')],{type:'text/csv'}));a.download=S.biz.slug+'-customers.csv';a.click();
+}
+function openProfile(id){
+  const c=S.customers.find(x=>x.id===id);if(!c)return;const can=S.role!=='staff',bal=S.bal[id]||0;
+  const hist=S.ledger.filter(r=>r.customer_id===id).sort((a,b)=>new Date(b.created_at)-new Date(a.created_at)).slice(0,8);
+  const close=()=>{$('modal').innerHTML=''},again=()=>{render();openProfile(id)};
+  $('modal').innerHTML=`<div class="ov" id="mo"><div class="dlg" role="dialog" aria-modal="true" aria-label="Customer profile"><button class="x" id="mx" aria-label="Close">×</button>
+  <h2>${esc(c.first_name)} ${esc(c.surname)}</h2><p class="mute">Age ${c.age} · joined ${new Date(c.created_at).toLocaleDateString('en-GB')}${c.birthday_today?' · <b>Birthday today</b>':''}</p>
+  <div class="pbar"><i style="width:${Math.min(100,bal/goal()*100)}%"></i></div><p class="mute" style="margin:6px 0 12px">${bal} of ${goal()} stamps${ready(c)?` · ${esc(rwName())} ready`:''}</p>
+  <div class="act"><button class="btn sm" id="pa">Add stamp</button><button class="btn sm ghost" id="pr" ${bal<1?'disabled':''}>Remove stamp</button>${ready(c)?'<button class="btn sm ghost" id="pd">Redeem</button>':''}</div>
+  <h3 style="margin-top:20px">Details</h3>${can?`<form id="pf"><div class="row"><div><label for="pfn">First name</label><input id="pfn" value="${esc(c.first_name)}" required></div><div><label for="psn">Surname</label><input id="psn" value="${esc(c.surname)}" required></div></div><label for="pem">Email</label><input id="pem" type="email" value="${esc(c.email)}" required><label for="pph">Phone</label><input id="pph" value="${esc(c.phone)}" required><button class="btn sm" style="margin-top:14px">Save details</button><div id="pm"></div></form>`:`<p>${esc(c.email)}<br>${esc(c.phone)}</p>`}
+  <h3 style="margin-top:20px">History</h3>${hist.map(r=>`<div class="li"><span>${r.reason==='redeem'?'Redeemed reward':r.delta>0?'Stamp added':'Stamp removed'}</span><span class="mute">${r.delta>0?'+':''}${r.delta} · ${ago(+new Date(r.created_at))}</span></div>`).join('')||'<p class="mute">No activity yet.</p>'}</div></div>`;
+  $('mx').onclick=close;$('mo').onclick=e=>{if(e.target.id==='mo')close()};
+  $('pa').onclick=async()=>{if(await ledgerAdd(id,1,'visit'))again()};
+  $('pr').onclick=async()=>{if(await ledgerAdd(id,-1,'correction'))again()};
+  if($('pd'))$('pd').onclick=async()=>{if(await redeem(id))again()};
+  if(can)$('pf').onsubmit=async e=>{e.preventDefault();
+    const {error}=await sb.from('customers').update({first_name:$('pfn').value.trim(),surname:$('psn').value.trim(),email:$('pem').value.trim().toLowerCase(),phone:$('pph').value.trim()}).eq('id',id);
+    if(error)return say('pm',error.message);await loadData();again()};
+}
+function paneRewards(){
+  const own=S.role==='owner',rd=S.customers.filter(ready),done=S.ledger.filter(r=>r.reason==='redeem').length;
+  $('pane').innerHTML=`<div class="grid2"><form class="panel wide" id="rf2"><h3>Reward rules</h3><p class="mute">Customers earn one stamp per visit. When they reach the target, they can redeem.</p>
+  <label for="rg">Stamps needed</label><input id="rg" type="number" min="1" max="100" value="${goal()}" ${own?'':'disabled'}><label for="rn">Reward</label><input id="rn" value="${esc(rwName())}" ${own?'':'disabled'}>
+  ${own?'<button class="btn">Save rules</button>':'<p class="mute">Only the owner can change reward rules.</p>'}<div id="m"></div><p class="mute" style="margin-top:14px">${done} reward${done===1?'':'s'} redeemed so far.</p></form>
+  <div class="panel wide"><h3>Ready to redeem (${rd.length})</h3>${rd.map(c=>`<div class="li"><span>${av(c)}${esc(c.first_name)} ${esc(c.surname)} <span class="mute">${S.bal[c.id]} stamps</span></span><button class="btn sm" data-rd="${c.id}">Redeem</button></div>`).join('')||'<p class="mute">Nobody has reached the target yet.</p>'}</div></div>`;
+  if(own)$('rf2').onsubmit=async e=>{e.preventDefault();const g=Math.max(1,Math.min(100,parseInt($('rg').value)||8));
+    const {data,error}=await sb.from('businesses').update({brand:{...S.biz.brand,goal:g,reward:$('rn').value.trim()||'Free reward'}}).eq('id',S.biz.id).select().single();
+    if(error)return say('m',error.message);S.biz=data;say('m','Saved',true)};
+  wire();
 }
 function paneLink(){
   const url=location.origin+location.pathname+'?b='+S.biz.slug;
@@ -171,7 +277,7 @@ function paneLink(){
 }
 function paneStaff(){
   const own=S.role==='owner';
-  $('pane').innerHTML=`<div class="panel wide"><h3>Team</h3><div class="scroll"><table><tbody>${S.members.map(m=>`<tr><td>${m.user_id===S.user.id?'You':'Team member '+m.user_id.slice(0,6)}</td><td>${esc(m.role)}</td><td>${own&&m.user_id!==S.user.id?`<button class="btn warn sm" data-rm="${m.user_id}">Remove</button>`:''}</td></tr>`).join('')}</tbody></table></div>
+  $('pane').innerHTML=`<div class="panel wide"><h3>Team</h3><div class="scroll"><table><tbody>${S.members.map(m=>`<tr><td>${m.user_id===S.user.id?'You':esc(m.email||'Team member '+m.user_id.slice(0,6))}</td><td>${esc(m.role)}</td><td>${own&&m.user_id!==S.user.id?`<button class="btn warn sm" data-rm="${m.user_id}">Remove</button>`:''}</td></tr>`).join('')}</tbody></table></div>
   ${own?`<form id="sf" class="row" style="margin-top:16px;align-items:end"><div><label for="se">Staff email</label><input id="se" type="email" required></div><div><label for="sr">Role</label><select id="sr"><option value="staff">Staff</option><option value="manager">Manager</option></select></div><button class="btn" style="grid-column:1/-1;margin-top:4px">Add staff member</button></form><p class="mute">They need to create a Loyalo account with this email first, then you can add them here.</p><div id="m"></div>`:'<p class="mute">Only the owner can add or remove staff.</p>'}</div>`;
   if(own){$('sf').onsubmit=async e=>{e.preventDefault();const {error}=await sb.rpc('add_staff',{p_business:S.biz.id,p_email:$('se').value,p_role:$('sr').value});if(error)return say('m',error.message);dash()};
     document.querySelectorAll('[data-rm]').forEach(b=>b.onclick=async()=>{if(!confirm('Remove this team member?'))return;await sb.from('business_members').delete().eq('business_id',S.biz.id).eq('user_id',b.dataset.rm);dash()})}
@@ -185,7 +291,7 @@ function paneSettings(){
   ${own?'<button class="btn">Save changes</button>':'<p class="mute">Only the owner can change settings.</p>'}<div id="m"></div></form>`;
   if(own)$('st').onsubmit=async e=>{e.preventDefault();
     const {data,error}=await sb.from('businesses').update({name:$('sn').value,birthday_reward:$('sb').value,brand:{...S.biz.brand,color:$('sc').value}}).eq('id',S.biz.id).select().single();
-    if(error)return say('m',error.message);S.biz=data;say('m','Saved',true)};
+    if(error)return say('m',error.message);S.biz=data;document.documentElement.style.setProperty('--accent',$('sc').value);say('m','Saved',true)};
 }
 
 /* ---------- Activity chart ---------- */
